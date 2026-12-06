@@ -655,26 +655,6 @@ check_missing_cli_migrations() {
   done
 }
 
-codex_cache_executable_modes_match() {
-  python3 - "$1" "$2" <<'PY'
-import os, stat, sys
-source, cache = sys.argv[1:]
-for root, dirs, files in os.walk(source, followlinks=False):
-    rel_root = os.path.relpath(root, source)
-    for name in files:
-        src = os.path.join(root, name)
-        rel = os.path.normpath(os.path.join(rel_root, name))
-        dst = os.path.join(cache, rel)
-        if os.path.islink(src) or not os.path.isfile(dst) or os.path.islink(dst):
-            continue
-        src_exec = stat.S_IMODE(os.stat(src).st_mode) & 0o111
-        dst_exec = stat.S_IMODE(os.stat(dst).st_mode) & 0o111
-        if src_exec != dst_exec:
-            sys.exit(1)
-sys.exit(0)
-PY
-}
-
 record_codex_marketplace_path() {
   [ -n "$CODEX_MARKETPLACE_PATH" ] || return 0
   mkdir -p "$CONFIG_DIR" || {
@@ -702,21 +682,8 @@ record_codex_marketplace_path() {
   CODEX_MARKETPLACE_PATH_TMP=""
 }
 
-# Codex は plugin.json の version 名でキャッシュを作り、version がなければ local を使う。
-codex_plugin_cache_version() {
-  python3 - "$REPO_ROOT/lib/agents/$1/.claude-plugin/plugin.json" <<'PY'
-import json, re, sys
-try:
-    with open(sys.argv[1], encoding="utf-8") as f:
-        version = json.load(f).get("version")
-except Exception:
-    version = None
-print(version if isinstance(version, str) and re.fullmatch(r"[0-9A-Za-z._+-]+", version) else "local")
-PY
-}
-
 install_codex_skills() {
-  local i plugin_name cache_dir
+  local i plugin_name
   if [ "$CODEX_AVAILABLE" -eq 0 ]; then
     warn "Codex が見つからないため、skills をスキップしました"
     return 0
@@ -751,10 +718,7 @@ install_codex_skills() {
   [ "${#CODEX_STATES[@]}" -eq "${#DOTFILES_PLUGINS[@]}" ] || mark_codex_plugins_missing
   for i in "${!DOTFILES_PLUGINS[@]}"; do
     plugin_name="${DOTFILES_PLUGINS[$i]}"
-    cache_dir="$CODEX_HOME/plugins/cache/dotfiles/$plugin_name/$(codex_plugin_cache_version "$plugin_name")"
-    if [ "${CODEX_STATES[$i]}" = enabled ] &&
-      diff -qr "$REPO_ROOT/lib/agents/$plugin_name" "$cache_dir" >/dev/null 2>&1 &&
-      codex_cache_executable_modes_match "$REPO_ROOT/lib/agents/$plugin_name" "$cache_dir"; then
+    if [ "${CODEX_STATES[$i]}" = enabled ] && codex_plugin_cache_matches "$plugin_name"; then
       ok "Codex の $plugin_name plugin は最新"
       continue
     fi

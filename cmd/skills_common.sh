@@ -80,6 +80,46 @@ skills_repo_pointer_is_usable() {
 }
 
 # cmd/setup uses the same state parsing as cmd/install_skills.
+codex_cache_executable_modes_match() {
+  python3 - "$1" "$2" <<'PY'
+import os, stat, sys
+source, cache = sys.argv[1:]
+for root, dirs, files in os.walk(source, followlinks=False):
+    rel_root = os.path.relpath(root, source)
+    for name in files:
+        src = os.path.join(root, name)
+        rel = os.path.normpath(os.path.join(rel_root, name))
+        dst = os.path.join(cache, rel)
+        if os.path.islink(src) or not os.path.isfile(dst) or os.path.islink(dst):
+            continue
+        src_exec = stat.S_IMODE(os.stat(src).st_mode) & 0o111
+        dst_exec = stat.S_IMODE(os.stat(dst).st_mode) & 0o111
+        if src_exec != dst_exec:
+            sys.exit(1)
+sys.exit(0)
+PY
+}
+
+# Codex は plugin.json の version 名でキャッシュを作り、version がなければ local を使う。
+codex_plugin_cache_version() {
+  python3 - "$REPO_ROOT/lib/agents/$1/.claude-plugin/plugin.json" <<'PY'
+import json, re, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as f:
+        version = json.load(f).get("version")
+except Exception:
+    version = None
+print(version if isinstance(version, str) and re.fullmatch(r"[0-9A-Za-z._+-]+", version) else "local")
+PY
+}
+
+codex_plugin_cache_matches() {
+  local source="$REPO_ROOT/lib/agents/$1" cache
+  cache="${CODEX_HOME:-$HOME/.codex}/plugins/cache/dotfiles/$1/$(codex_plugin_cache_version "$1")"
+  diff -qr "$source" "$cache" >/dev/null 2>&1 &&
+    codex_cache_executable_modes_match "$source" "$cache"
+}
+
 skills_setup_step() {
   local needs_install=0 have_cli=0 plugin_name plugin_state codex_json codex_home="${CODEX_HOME:-$HOME/.codex}" pointer="${HOME}/.config/dotfiles/repo"
   if skills_repo_migration_pending; then
@@ -110,7 +150,9 @@ skills_setup_step() {
       codex_json="$(codex_plugin_list_json)" || return 1
       for plugin_name in "${DOTFILES_PLUGINS[@]}"; do
         plugin_state="$(codex_plugin_state_from_json "$codex_json" "$plugin_name")" || return 1
-        [ "$plugin_state" = enabled ] || needs_install=1
+        if [ "$plugin_state" != enabled ] || ! codex_plugin_cache_matches "$plugin_name"; then
+          needs_install=1
+        fi
       done
     fi
   fi
