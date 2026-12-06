@@ -3,7 +3,7 @@
 # shellcheck shell=bash
 
 # dotfiles marketplace から Claude Code と Codex にインストールする plugin。
-DOTFILES_PLUGINS=(nozimin pstack)
+DOTFILES_PLUGINS=(nozimin)
 
 claude_plugin_state() {
   local plugin_name="$1" json state
@@ -137,6 +137,8 @@ skills_setup_step() {
   fi
   if command -v claude >/dev/null 2>&1; then
     have_cli=1
+    plugin_state="$(claude_plugin_state pstack)" || return 1
+    [ "$plugin_state" = missing ] || needs_install=1
     for plugin_name in "${DOTFILES_PLUGINS[@]}"; do
       plugin_state="$(claude_plugin_state "$plugin_name")" || return 1
       [ "$plugin_state" = enabled ] || needs_install=1
@@ -144,6 +146,7 @@ skills_setup_step() {
   fi
   if command -v codex >/dev/null 2>&1; then
     have_cli=1
+    [ ! -d "$codex_home/plugins/cache/dotfiles/pstack" ] || needs_install=1
     if [ ! -d "$codex_home" ]; then
       needs_install=1
     else

@@ -402,7 +402,7 @@ begin_pointer_migration() {
 }
 
 install_claude_skills() {
-  local i plugin_name
+  local i plugin_name legacy_state
   if [ "$CLAUDE_AVAILABLE" -eq 0 ]; then
     warn "Claude Code が見つからないため、skills をスキップしました"
     return 0
@@ -455,6 +455,13 @@ install_claude_skills() {
         ;;
     esac
   done
+  legacy_state="$(claude_plugin_state pstack)" || return 1
+  if [ "$legacy_state" != missing ]; then
+    claude plugin uninstall pstack@dotfiles --scope user --keep-data >/dev/null || {
+      error "Claude Code から旧 pstack@dotfiles を削除できませんでした"
+      return 1
+    }
+  fi
 }
 
 record_claude_marketplace_path() {
@@ -610,8 +617,18 @@ check_vendored_drift() {
     destination="$REPO_ROOT/lib/agents/nozimin/skills/$skill"
     warn_vendored_drift "$source" "$destination"
   done
-  # pstack は LICENSE を含む plugin ツリー全体を管理元と比較する。
-  warn_vendored_drift "$REPO_ROOT/docs/skills/pstack" "$REPO_ROOT/lib/agents/pstack"
+  source="$REPO_ROOT/docs/skills/pstack"
+  destination="$REPO_ROOT/lib/agents/nozimin"
+  for skill in "$source"/skills/*; do
+    [ -d "$skill" ] || continue
+    warn_vendored_drift "$skill" "$destination/skills/${skill##*/}"
+  done
+  warn_vendored_drift "$source/agents" "$destination/agents"
+  warn_vendored_drift "$source/docs" "$destination/docs"
+  if ! vendored_file_matches_source "$source/LICENSE" "$destination/LICENSE.pstack" ||
+     ! vendored_file_matches_source "$source/README.md" "$destination/README.md"; then
+    warn "pstack の LICENSE または README が管理元と異なります: $destination"
+  fi
 }
 
 check_missing_cli_migrations() {
@@ -730,6 +747,12 @@ install_codex_skills() {
     }
     ok "Codex の $plugin_name plugin をインストールまたは更新しました"
   done
+  if [ -d "$CODEX_HOME/plugins/cache/dotfiles/pstack" ]; then
+    codex plugin remove pstack@dotfiles --json >/dev/null || {
+      error "Codex から旧 pstack@dotfiles を削除できませんでした"
+      return 1
+    }
+  fi
 }
 
 if [ "${DOTFILES_SETUP_LOCK_OWNER_PID:-}" = "$PPID" ] && skills_lock_is_owned_by "$PPID"; then
