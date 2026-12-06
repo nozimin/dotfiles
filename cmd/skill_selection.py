@@ -4,29 +4,83 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from unicodedata import east_asian_width
 
 
 GROUPS = ("standard", "mattpocock", "pstack")
 
 
-def menu(screen):
-    selected = set(GROUPS)
+def menu_colors():
+    accent, checked = curses.A_BOLD, curses.A_BOLD
+    if curses.has_colors() and "NO_COLOR" not in os.environ:
+        try:
+            curses.use_default_colors()
+            curses.init_pair(1, curses.COLOR_CYAN, -1)
+            curses.init_pair(2, curses.COLOR_GREEN, -1)
+            accent |= curses.color_pair(1)
+            checked |= curses.color_pair(2)
+        except curses.error:
+            pass
+    return accent, checked
+
+
+def draw_menu(screen, selected, cursor, accent, checked):
+    normal, bold, dim = curses.A_NORMAL, curses.A_BOLD, curses.A_DIM
+    rows = [
+        [("  インストールするスキル", accent)],
+        [(f"  {len(selected)} / {len(GROUPS)} グループを選択中", dim)],
+        [],
+    ]
+    for index, group in enumerate(GROUPS):
+        focused = index == cursor
+        label = bold | curses.A_UNDERLINE if focused else normal
+        rows.append([
+            ("  › " if focused else "    ", accent),
+            ("[✓] " if group in selected else "[ ] ", checked if group in selected else dim),
+            (f"nozimin:{group}:*", label),
+        ])
+    submitting = cursor == len(GROUPS)
+    active_row = len(rows) + 1 if submitting else cursor + 3
+    rows.extend((
+        [],
+        [("  › " if submitting else "    ", accent),
+         ("  submit  ", accent | (curses.A_REVERSE if submitting else normal))],
+        [],
+        [("  ↑↓ 移動   Space 選択切替   Enter 決定   q キャンセル", dim)],
+    ))
+
+    height, width = screen.getmaxyx()
+    visible_rows = max(0, height - 1)
+    first = max(0, active_row - visible_rows + 1)
+    screen.erase()
+    for y, segments in enumerate(rows[first:first + visible_rows]):
+        x = 0
+        for text, style in segments:
+            end = x
+            for index, char in enumerate(text):
+                end += 2 if east_asian_width(char) in ("F", "W") else 1
+                if end >= width:
+                    screen.addstr(y, x, text[:index], style)
+                    break
+            else:
+                screen.addstr(y, x, text, style)
+                x = end
+                continue
+            break
+    screen.refresh()
+
+
+def menu(screen, initial_groups):
+    selected = set(filter(None, initial_groups.split(",")))
     cursor = 0
     screen.keypad(True)
+    try:
+        curses.curs_set(0)
+    except curses.error:
+        pass
+    accent, checked = menu_colors()
     while True:
-        screen.erase()
-        rows = [
-            "インストールするスキルを選択してください",
-            "↑↓ 移動 / Space 選択 / Enter 決定 / q キャンセル",
-            "",
-            *(f"[{'x' if group in selected else ' '}] nozimin:{group}:*" for group in GROUPS),
-            "submit",
-        ]
-        height, width = screen.getmaxyx()
-        for index, row in enumerate(rows[: max(0, height - 1)]):
-            screen.addnstr(index, 0, row, max(0, width // 2 - 1),
-                           curses.A_REVERSE if index == cursor + 3 else curses.A_NORMAL)
-        screen.refresh()
+        draw_menu(screen, selected, cursor, accent, checked)
         key = screen.getch()
         if key in (ord("q"), 27):
             return None
@@ -79,7 +133,7 @@ def project(mode, source, destination, groups):
 def main():
     if sys.argv[1] == "choose":
         try:
-            selection = curses.wrapper(menu)
+            selection = curses.wrapper(menu, sys.argv[2])
         except KeyboardInterrupt:
             return 2
         if selection is None:

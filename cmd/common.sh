@@ -28,14 +28,14 @@ pretty_path() {
 }
 
 # ask_yes_no <質問>
-# Enter のみは Yes。入力が終わった（EOF）ときは No として扱う。
+# Enter のみは Yes。No は 1、入力終了（EOF）は 2 を返す。
 ask_yes_no() {
   local answer
   while true; do
     printf '%s [Y/n] ' "$1"
     if ! read -r answer; then
       echo
-      return 1
+      return 2
     fi
     case "$answer" in
       "" | [Yy] | [Yy][Ee][Ss]) return 0 ;;

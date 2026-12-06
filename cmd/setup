@@ -204,6 +204,7 @@ setup_git_user() {
 setup_skills() {
   local status
   if skills_setup_step; then
+    ok "スキルのセットアップ完了"
     return
   else
     status=$?

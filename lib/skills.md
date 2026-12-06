@@ -4,7 +4,9 @@
 
 ターミナルから `cmd/install_skills` を実行する。初期状態では `nozimin:standard:*`、`nozimin:mattpocock:*`、`nozimin:pstack:*` がすべて選択されている。上下キーで移動し、Space で選択を切り替え、`submit` で Enter を押す。キャンセルは `q` または Esc。
 
-選択は `~/.config/dotfiles/skill-groups` に保存される。`cmd/setup` と非対話での `cmd/install_skills` は保存済みの選択を使い、初回は全グループをインストールする。部分選択の配布先は `~/.config/dotfiles/skill-marketplace`。選択を外したグループは両 CLI の配布対象から外れる。実行中の Claude Code には `/reload-plugins` で反映し、Codex は新しいセッションで確認する。
+選択は `~/.config/dotfiles/skill-groups` に保存される。ターミナルで `cmd/setup` を実行すると、保存済みの選択（初回は全グループ）が表示される。「インストールするスキルを変更しますか？」で `Y` または Enter を押すと、その選択を初期状態にして選択画面が開く。`n` なら表示された対象で進む。非対話実行では保存済みの選択を使う。
+
+部分選択の配布先は `~/.config/dotfiles/skill-marketplace`。選択を外したグループは両 CLI の配布対象から外れる。実行中の Claude Code には `/reload-plugins` で反映し、Codex は新しいセッションで確認する。
 
 ## 仕組み
 
@@ -18,7 +20,7 @@ dotfiles の skills は Claude Code 形式の plugin にまとめ、Claude Code 
 - Claude Code と Codex の両方が見つからない場合は、lock や profile binding を作らずに skills をスキップする。既存の pointer、sidecar、移行 marker も保持するため、CLI が PATH に戻ってから同じ installer を実行できる。
 - clone の場所を切り替える場合は、Claude Code と Codex の marketplace 変更を始める前に一度確認する。断ると両 CLI の設定と `~/.config/dotfiles/repo` はそのまま。切り替え中にエラーが起きたときは repo pointer を更新せず、`~/.config/dotfiles/repo.migrating` を残す。この marker がある間は `collect` が停止し、違う clone を誤操作しない。エラーを直した後に移行先 clone から `cmd/install_skills` を再実行して移行を完了する。Claude と Codex の最後に登録した marketplace path は、それぞれ `~/.config/dotfiles/claude-marketplace` と `~/.config/dotfiles/codex-marketplace` に記録する。初回セットアップ（repo pointer がまだない状態）で見つからなかった CLI は `unused` と記録し、後の clone 移行で未使用 CLI を省略できる。既存設定で登録先が不明な CLI は、移行時に PATH から見つからなければ他方の CLI や repo pointer を変更する前に停止する。CLI を PATH に戻して再実行する。以前の版で Claude の path 記録がない場合も、古い repo pointer または未完了 marker があれば同様に停止する。
 - `cmd/install_skills` と `scripts/with-repo-lock` は `cmd/skills_lock.sh` の `mkdir` lock を共有し、preflight から pointer/marker の更新、または承認された書き込みまでを同時実行から守る。`with-repo-lock` は最初に記録した repo path と pointer を照合し、移行中 marker があれば書き込みを行わない。通常終了では lock を自動で外す。プロセスが強制終了した場合は owner PID が残るので、終了済みと確認してからエラーに表示された `rm -rf ~/.config/dotfiles/install_skills.lock` を実行し、再試行する。owner 情報がない・壊れている、または別 host の lock の場合は自動削除しない。
-- `cmd/setup` は plugin が有効でない場合、または collect が使える repo pointer がない場合に確認し、許可されたときだけ `cmd/install_skills` を実行する。clone 移動または未完了 migration marker を検出したときは skills を失敗扱いにせず skip として案内し、移動先の `cmd/install_skills` を実行する。Agent Skill から Terminal.app で setup を続けるときは `cmd/setup --expect-repo <確認済みrepo path>` を使う。この checked mode は lock 内で pointer と移行 marker を確認し、setup 中に `install_skills` が呼ばれる場合は child installer が親の lock を確認して借りる。
+- `cmd/setup` は選択を変更した場合や、プラグインの更新・登録が必要な場合に `cmd/install_skills` を実行する。clone 移動または未完了 migration marker を検出したときは skills を失敗扱いにせず skip として案内し、移動先の `cmd/install_skills` を実行する。Agent Skill から Terminal.app で setup を続けるときは `cmd/setup --expect-repo <確認済みrepo path>` を使う。この checked mode は lock 内で pointer と移行 marker を確認し、setup 中に `install_skills` が呼ばれる場合は child installer が親の lock を確認して借りる。
 
 インストール時に clone の canonical absolute path（`pwd -P` と一致する絶対パス）を 1 行で `~/.config/dotfiles/repo` に保存する。空の通常ファイルは未初期化として扱い、`cmd/setup` の確認後に再生成する。`cmd/setup` と `collect` は同じ条件で pointer を検証するため、相対パス、複数行、symlink 経由の clone path は使わない。消失した旧 clone の絶対 path は setup が CLI の状態を照会する前に移行案内として検出する。pointer が symlink または通常ファイル以外、読み取れない、または複数行なら `cmd/setup` は確認前に停止するので、権限と内容を確認して必要なら手動で退避・修復する。skill と同梱スクリプトはこの場所から dotfiles を見つけるため、Codex のキャッシュから起動しても動作する。
 

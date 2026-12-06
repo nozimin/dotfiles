@@ -9,8 +9,10 @@ source "$(dirname "$0")/skills_common.sh"
 # shellcheck source=cmd/skills_lock.sh disable=SC1091
 source "$(dirname "$0")/skills_lock.sh"
 
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --keep-selection ]; }; then
-  error "使い方: cmd/install_skills [--keep-selection]"
+SELECTION_MODE="${1:-}"
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$SELECTION_MODE" != --keep-selection ] &&
+  [ "$SELECTION_MODE" != --change-selection ]; }; then
+  error "使い方: cmd/install_skills [--keep-selection | --change-selection]"
   exit 2
 fi
 
@@ -771,9 +773,11 @@ if [ -e "$REPO_POINTER" ] || [ -L "$REPO_POINTER" ]; then
   }
 fi
 SKILL_GROUPS="$(read_skill_groups)" || exit 1
-if [ "$#" -eq 0 ] && [ -t 0 ] && [ -t 1 ]; then
+if [ "$SELECTION_MODE" != --keep-selection ] && [ -t 0 ] && [ -t 1 ]; then
+  INITIAL_SKILL_GROUPS="$ALL_SKILL_GROUPS"
+  [ "$SELECTION_MODE" != --change-selection ] || INITIAL_SKILL_GROUPS="$SKILL_GROUPS"
   # fd 4 は端末出力、fd 3 は確定したグループを返すパイプ。
-  { SKILL_GROUPS="$(python3 "$REPO_ROOT/cmd/skill_selection.py" choose 3>&1 >&4)"; } 4>&1 || {
+  { SKILL_GROUPS="$(python3 "$REPO_ROOT/cmd/skill_selection.py" choose "$INITIAL_SKILL_GROUPS" 3>&1 >&4)"; } 4>&1 || {
     status=$?
     [ "$status" -ne 2 ] || warn "インストールをキャンセルしました"
     exit "$status"

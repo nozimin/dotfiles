@@ -157,7 +157,7 @@ codex_plugin_cache_matches() {
 
 skills_setup_step() {
   local needs_install=0 have_cli=0 plugin_name plugin_state codex_json codex_home="${CODEX_HOME:-$HOME/.codex}" pointer="${HOME}/.config/dotfiles/repo"
-  local groups marketplace
+  local groups marketplace group
   if skills_repo_migration_pending; then
     warn "clone 移動または未完了の skills 移行を検出しました。現在の clone から cmd/install_skills を実行してください"
     return 2
@@ -205,16 +205,36 @@ skills_setup_step() {
     warn "Claude Code と Codex が見つからないため、skills をスキップしました"
     return 2
   fi
+  if [ -t 0 ] && [ -t 1 ]; then
+    printf '%s\n' "インストール対象のスキルグループ"
+    if [ -n "$groups" ]; then
+      local -a selected_groups
+      IFS=, read -r -a selected_groups <<< "$groups"
+      for group in "${selected_groups[@]}"; do
+        printf '  - nozimin:%s:*\n' "$group"
+      done
+    else
+      printf '  %s\n' "選択されているグループはありません"
+    fi
+    if ask_yes_no "インストールするスキルを変更しますか？"; then
+      "$REPO_ROOT/cmd/install_skills" --change-selection
+      return $?
+    elif [ "$?" -eq 2 ]; then
+      warn "skills をスキップしました"
+      return 2
+    fi
+  fi
   if [ "$needs_install" -eq 0 ] && ! skills_repo_pointer_is_usable; then
     needs_install=1
   fi
   if [ "$needs_install" -eq 0 ]; then
-    ok "利用可能な Agent の skills はインストール済み"
     return 0
   fi
-  ask_yes_no "Agent Skills の登録と dotfiles repo pointer を確認・修復しますか？" || {
-    warn "skills をスキップしました"
-    return 2
-  }
+  if [ ! -t 0 ] || [ ! -t 1 ]; then
+    ask_yes_no "Claude Code と Codex のスキルを登録・更新し、必要に応じて dotfiles の場所を保存しますか？" || {
+      warn "skills をスキップしました"
+      return 2
+    }
+  fi
   "$REPO_ROOT/cmd/install_skills" --keep-selection
 }
