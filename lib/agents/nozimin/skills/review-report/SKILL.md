@@ -1,5 +1,5 @@
 ---
-name: review-report
+name: "standard:review-report"
 description: コードの変更をレビュー skill（既定は /code-review）でレビューし、マージ判定と 4 つのグループに整理してチャットと PR に出す。
 argument-hint: "[/レビューskill ...] <レビュー対象>"
 disable-model-invocation: true

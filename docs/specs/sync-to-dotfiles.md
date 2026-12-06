@@ -26,8 +26,8 @@ lib/agents/nozimin/skills/sync-to-dotfiles/
 ## 3. 起動
 
 - frontmatter: `name: sync-to-dotfiles`、`disable-model-invocation: true`、`argument-hint`（例: `[追加したいツール]`）、description は日本語。Codex の `agents/openai.yaml` でも implicit invocation を無効にする。
-- Claude Code では `/nozimin:sync-to-dotfiles`、Codex CLI では `/skills` の一覧から `$nozimin:sync-to-dotfiles` を選んで手動起動する。どちらも明示的に呼び出したときだけ動く。
-- 引数（任意）: 管理に加えたいツール（例: `/nozimin:sync-to-dotfiles VS Code も入れて` または `$nozimin:sync-to-dotfiles VS Code も入れて`）。引数なしなら差分の確認だけ。
+- Claude Code では `/nozimin:standard:sync-to-dotfiles`、Codex CLI では `/skills` の一覧から `$nozimin:standard:sync-to-dotfiles` を選んで手動起動する。どちらも明示的に呼び出したときだけ動く。
+- 引数（任意）: 管理に加えたいツール（例: `/nozimin:standard:sync-to-dotfiles VS Code も入れて` または `$nozimin:standard:sync-to-dotfiles VS Code も入れて`）。引数なしなら差分の確認だけ。
 
 ## 4. collect が集めるもの
 
@@ -211,7 +211,7 @@ ignored: 1
 
 「ローカルの変更を取り込む」節を足す:
 
-- dotfiles リポジトリで Agent を起動し、Claude Code では `/nozimin:sync-to-dotfiles`、Codex CLI では `/skills` の一覧から `$nozimin:sync-to-dotfiles` を選ぶ。ツールを管理に加えたいときは引数で伝える。
+- dotfiles リポジトリで Agent を起動し、Claude Code では `/nozimin:standard:sync-to-dotfiles`、Codex CLI では `/skills` の一覧から `$nozimin:standard:sync-to-dotfiles` を選ぶ。ツールを管理に加えたいときは引数で伝える。
 - 除外リストの場所（`~/.config/dotfiles/ignore`）と形式。
 - 新しいツールを追加した後は `cmd/setup` を実行し直す。
 

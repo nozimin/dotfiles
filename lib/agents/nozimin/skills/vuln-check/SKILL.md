@@ -1,5 +1,5 @@
 ---
-name: vuln-check
+name: "standard:vuln-check"
 description: この Mac に入っているアプリやライブラリの脆弱性を調べ、優先度を付けてチャットとレポートに出す。読み取り専用。
 disable-model-invocation: true
 allowed-tools:

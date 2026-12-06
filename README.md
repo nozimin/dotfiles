@@ -43,13 +43,13 @@ iTerm2 の手順は iTerm2 を終了しないと実行できないので、Termi
 この Mac で入れたツールや `~/.zshrc` に書いた設定のうち、共通化したいものを dotfiles に取り込む（`cmd/setup` の逆向き）。dotfiles リポジトリで Agent を起動し、次を実行する。
 
 ```
-Claude Code: /nozimin:sync-to-dotfiles
-Codex CLI:  `$nozimin:sync-to-dotfiles`（`/skills` の一覧から選択）
+Claude Code: /nozimin:standard:sync-to-dotfiles
+Codex CLI:  `$nozimin:standard:sync-to-dotfiles`（`/skills` の一覧から選択）
 ```
 
 - Brewfile、`~/.zshrc` / `~/.zprofile`、`lib/` の未コミットの変更について、dotfiles との差分が番号付きの表で出る。各項目のおすすめ（共通化／ローカル専用／保留）を見て、変えたい番号だけ答える。
 - 選んだものを `lib/` に反映し、`main` に commit する。push するかは最後に確認される。
-- ツールを新しく管理に加えたいときは、引数で伝える（例: `/nozimin:sync-to-dotfiles VS Code も入れて` または `$nozimin:sync-to-dotfiles VS Code も入れて`）。
+- ツールを新しく管理に加えたいときは、引数で伝える（例: `/nozimin:standard:sync-to-dotfiles VS Code も入れて` または `$nozimin:standard:sync-to-dotfiles VS Code も入れて`）。
 - ツールを追加した後は `cmd/setup` を実行し直す。Agent Skill から別ターミナルでの実行を案内された場合は、提示された `--expect-repo <確認済みrepo path>` 付きのコマンドを使う。ほかの Mac では `git pull` してから実行する。
 
 「ローカル専用」にした項目は除外リスト `~/.config/dotfiles/ignore` に追記され、次から表に出なくなる。Mac ごとのファイルで、リポジトリには入れない。
@@ -67,8 +67,8 @@ Codex CLI:  `$nozimin:sync-to-dotfiles`（`/skills` の一覧から選択）
 この Mac に入っているアプリやライブラリのうち、脆弱性のあるものを優先度付きで一覧にする（読み取り専用）。
 
 ```
-Claude Code: /nozimin:vuln-check
-Codex CLI:  $nozimin:vuln-check
+Claude Code: /nozimin:standard:vuln-check
+Codex CLI:  $nozimin:standard:vuln-check
 ```
 
 使い方、対象、外部に送る情報は [lib/vuln-check.md](lib/vuln-check.md)。

@@ -22,7 +22,7 @@ docs/specs/vuln-check.md  この文書
 lib/vuln-check.md         /vuln-check の使い方
 ```
 
-- dotfiles の plugin `nozimin` の skill として、`cmd/install_skills` で Claude Code と Codex に入れる（lib/skills.md の仕組み。§11）。呼び出しは Claude Code が `/nozimin:vuln-check`、Codex CLI が `$nozimin:vuln-check`。
+- dotfiles の plugin `nozimin` の skill として、`cmd/install_skills` で Claude Code と Codex に入れる（lib/skills.md の仕組み。§11）。呼び出しは Claude Code が `/nozimin:standard:vuln-check`、Codex CLI が `$nozimin:standard:vuln-check`。
 - `scripts/vulncheck` は bash で書き、shellcheck を警告なしで通す。依存は OS 付属のもの（`bash` `curl` `jq` `xmllint` `PlistBuddy` `awk` `find` など）と、インベントリ対象のツール自身（`brew` `npm` など）だけ。`gh` は GitHub API のトークンを得るためだけに、あれば使う（§5.4）。Python は使わない。
 
 ## 3. `scripts/vulncheck` の共通仕様

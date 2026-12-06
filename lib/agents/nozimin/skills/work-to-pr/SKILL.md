@@ -1,5 +1,5 @@
 ---
-name: work-to-pr
+name: "standard:work-to-pr"
 description: 渡された作業指示に沿って、別セッションでの実装とPRレビューを進行する。
 disable-model-invocation: true
 ---

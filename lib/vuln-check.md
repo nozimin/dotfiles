@@ -6,7 +6,7 @@ dotfiles の plugin `nozimin` の skill として `lib/agents/nozimin/skills/vul
 
 ## 使い方
 
-Claude Code で `/nozimin:vuln-check`、Codex CLI で `$nozimin:vuln-check` と打つ。手動実行専用で、エージェントが自分の判断で実行することはない（Claude Code は `disable-model-invocation: true`、Codex は `agents/openai.yaml` の `allow_implicit_invocation: false`）。
+Claude Code で `/nozimin:standard:vuln-check`、Codex CLI で `$nozimin:standard:vuln-check` と打つ。手動実行専用で、エージェントが自分の判断で実行することはない（Claude Code は `disable-model-invocation: true`、Codex は `agents/openai.yaml` の `allow_implicit_invocation: false`）。
 
 - Codex では、サンドボックスがネットワークを許可していないと取得元がすべて取得失敗になる。ネットワークを許可して実行する。
 

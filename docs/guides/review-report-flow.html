@@ -210,7 +210,7 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
   <header>
     <div class="eyebrow">コードレビューの結果を整理（Claude Code / Codex）</div>
     <h1>review-report の流れ</h1>
-    <div class="cmd"><span>$</span>/nozimin:review-report #123</div>
+    <div class="cmd"><span>$</span>/nozimin:standard:review-report #123</div>
     <p class="lead">
       コードレビューの結果を整形し、ユーザーが読みやすい形で確認できるようにします。<br/>
       レビュー観点などはこのskillには盛り込んでません。<br/>
@@ -240,7 +240,7 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
     <div class="sec-head"><span class="num">01</span><h2>引数を分ける</h2></div>
     <p><code>/</code>（Codex では <code>$</code>）で始まる語をレビュー skill、それ以外をレビュー対象として読みます。</p>
     <div class="args">
-      <div><code>/nozimin:review-report</code></div>
+      <div><code>/nozimin:standard:review-report</code></div>
       <div class="r"><code>/original-review /code-review</code><small>レビュー skill（複数可・省略可）</small></div>
       <div class="k"><code>#123</code><small>レビュー対象</small></div>
     </div>

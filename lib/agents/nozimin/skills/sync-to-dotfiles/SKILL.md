@@ -1,5 +1,5 @@
 ---
-name: sync-to-dotfiles
+name: "standard:sync-to-dotfiles"
 description: この Mac の設定と dotfiles の差分を表で見せ、選んだものを dotfiles に取り込む。引数で伝えたツールを管理に加える。
 argument-hint: "[追加したいツール]"
 disable-model-invocation: true

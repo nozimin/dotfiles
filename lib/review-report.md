@@ -7,18 +7,18 @@ dotfiles の plugin `nozimin` の skill として `lib/agents/nozimin/skills/rev
 ## 使い方
 
 ```
-Claude Code: /nozimin:review-report [/レビューskill ...] <レビュー対象>
-Codex CLI:  $nozimin:review-report [$レビューskill ...] <レビュー対象>
+Claude Code: /nozimin:standard:review-report [/レビューskill ...] <レビュー対象>
+Codex CLI:  $nozimin:standard:review-report [$レビューskill ...] <レビュー対象>
 ```
 
 例:
 
 ```
-/nozimin:review-report #123
-/nozimin:review-report https://github.com/<owner>/<repo>/pull/123
-/nozimin:review-report main ブランチとの差分
-/nozimin:review-report /original-review /code-review この PR
-$nozimin:review-report 未コミットの変更
+/nozimin:standard:review-report #123
+/nozimin:standard:review-report https://github.com/<owner>/<repo>/pull/123
+/nozimin:standard:review-report main ブランチとの差分
+/nozimin:standard:review-report /original-review /code-review この PR
+$nozimin:standard:review-report 未コミットの変更
 ```
 
 - 手動実行専用（Claude Code は `disable-model-invocation: true`、Codex は `agents/openai.yaml` の `allow_implicit_invocation: false`）。

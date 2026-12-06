@@ -2,7 +2,7 @@
 
 ## 仕組み
 
-dotfiles の skills は Claude Code 形式の plugin にまとめ、Claude Code と Codex の両方にインストールする。marketplace 名は `dotfiles` で、`nozimin@dotfiles`（`lib/agents/nozimin/`）を入れる。独自スキルは `nozimin:<名前>`、同梱した mattpocock/skills と pstack はそれぞれ `nozimin:mattpocock:<名前>` と `nozimin:pstack:<名前>` で呼び出す。Codex では先頭に `$`、Claude Code では `/` を付ける。
+dotfiles の skills は Claude Code 形式の plugin にまとめ、Claude Code と Codex の両方にインストールする。marketplace 名は `dotfiles` で、`nozimin@dotfiles`（`lib/agents/nozimin/`）を入れる。独自スキルは `nozimin:standard:<名前>`、同梱した mattpocock/skills と pstack はそれぞれ `nozimin:mattpocock:<名前>` と `nozimin:pstack:<名前>` で呼び出す。Codex では先頭に `$`、Claude Code では `/` を付ける。
 
 - Claude Code はローカル marketplace の plugin をその場所から直接読む。`lib/agents/` を編集した後は、Claude Code で `/reload-plugins` を実行すると反映される。
 - Codex CLI は marketplace を `~/.codex/plugins/cache/dotfiles/<plugin>/<version>/` にコピーする。`<version>` は `.claude-plugin/plugin.json` の `version`（`nozimin` は未指定なので `local`）。`lib/agents/<plugin>/` に変更があれば、`cmd/install_skills` がコピーを入れ直す。
@@ -31,12 +31,12 @@ diff -ru .agents/skills/sync-to-dotfiles lib/agents/nozimin/skills/sync-to-dotfi
 
 CLI ごとに明示呼び出しの記法が異なる。
 
-- Claude Code: `/nozimin:sync-to-dotfiles`
-- Codex CLI: `$nozimin:sync-to-dotfiles`（CLI の `/skills` で一覧を確認し、`$` で skill を選ぶ）
+- Claude Code: `/nozimin:standard:sync-to-dotfiles`
+- Codex CLI: `$nozimin:standard:sync-to-dotfiles`（CLI の `/skills` で一覧を確認し、`$` で skill を選ぶ）
 
-`vuln-check`（[lib/vuln-check.md](vuln-check.md)）も同じで、Claude Code は `/nozimin:vuln-check`、Codex CLI は `$nozimin:vuln-check`。
+`vuln-check`（[lib/vuln-check.md](vuln-check.md)）も同じで、Claude Code は `/nozimin:standard:vuln-check`、Codex CLI は `$nozimin:standard:vuln-check`。
 
-`review-report`（[lib/review-report.md](review-report.md)）も同じで、Claude Code は `/nozimin:review-report`、Codex CLI は `$nozimin:review-report`。
+`review-report`（[lib/review-report.md](review-report.md)）も同じで、Claude Code は `/nozimin:standard:review-report`、Codex CLI は `$nozimin:standard:review-report`。
 
 pstack は plugin 名が `pstack` なので、Claude Code は `/pstack:poteto-mode`、Codex CLI は `$pstack:poteto-mode` で呼び出す。最初に `/pstack:setup-pstack` で使うモデルを選ぶと、`~/.claude/rules/pstack-models.md` に書き込まれる。使い方は同梱の [README](agents/pstack/README.md) と [guide](agents/pstack/docs/guide/README.md) を参照する。上流は Claude Code 用のアダプタ（[docs/harness/claude-code.md](agents/pstack/docs/harness/claude-code.md)）だけを用意しており、Codex 用の対応表はない。
 
