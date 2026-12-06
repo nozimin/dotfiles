@@ -9,8 +9,8 @@ source "$(dirname "$0")/skills_common.sh"
 # shellcheck source=cmd/skills_lock.sh disable=SC1091
 source "$(dirname "$0")/skills_lock.sh"
 
-if [ "$#" -ne 0 ]; then
-  error "引数は指定できません"
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --keep-selection ]; }; then
+  error "使い方: cmd/install_skills [--keep-selection]"
   exit 2
 fi
 
@@ -48,6 +48,7 @@ CODEX_MARKETPLACE_PATH_TMP=""
 CLAUDE_MARKETPLACE_PATH_TMP=""
 CLI_STATUS_TMP=""
 PROFILE_TMP=""
+SKILL_GROUPS_TMP=""
 PROFILE_STATE=""
 CLAUDE_AVAILABLE=0
 CODEX_AVAILABLE=0
@@ -151,6 +152,7 @@ cleanup() {
   [ -z "$CLAUDE_MARKETPLACE_PATH_TMP" ] || rm -f "$CLAUDE_MARKETPLACE_PATH_TMP"
   [ -z "$CLI_STATUS_TMP" ] || rm -f "$CLI_STATUS_TMP"
   [ -z "$PROFILE_TMP" ] || rm -f "$PROFILE_TMP"
+  [ -z "$SKILL_GROUPS_TMP" ] || rm -f "$SKILL_GROUPS_TMP"
   skills_lock_release
 }
 trap cleanup EXIT
@@ -221,6 +223,7 @@ preflight_claude() {
     error "Claude Code の marketplace JSON を解析できませんでした"
     return 1
   }
+  CLAUDE_MARKETPLACE_PATH="$(canonical_marketplace_path "$CLAUDE_MARKETPLACE_PATH")" || return 1
   local plugin_name state
   CLAUDE_STATES=()
   for plugin_name in "${DOTFILES_PLUGINS[@]}"; do
@@ -259,6 +262,7 @@ preflight_codex() {
     error "Codex の dotfiles plugin JSON を解析できませんでした"
     return 1
   }
+  CODEX_MARKETPLACE_PATH="$(canonical_marketplace_path "$CODEX_MARKETPLACE_PATH")" || return 1
   local plugin_name state
   CODEX_STATES=()
   for plugin_name in "${DOTFILES_PLUGINS[@]}"; do
@@ -411,7 +415,7 @@ install_claude_skills() {
   if [ -n "$CLAUDE_MARKETPLACE_PATH" ] && [ "$CLAUDE_MARKETPLACE_PATH" != "$CLAUDE_MARKETPLACE" ]; then
     for i in "${!DOTFILES_PLUGINS[@]}"; do
       if [ "${CLAUDE_STATES[$i]}" != missing ]; then
-        claude plugin uninstall "${DOTFILES_PLUGINS[$i]}@dotfiles" --scope user >/dev/null 2>&1 || true
+        claude plugin uninstall "${DOTFILES_PLUGINS[$i]}@dotfiles" --scope user --keep-data >/dev/null 2>&1 || true
       fi
     done
     claude plugin marketplace remove dotfiles --json >/dev/null || {
@@ -735,7 +739,7 @@ install_codex_skills() {
   [ "${#CODEX_STATES[@]}" -eq "${#DOTFILES_PLUGINS[@]}" ] || mark_codex_plugins_missing
   for i in "${!DOTFILES_PLUGINS[@]}"; do
     plugin_name="${DOTFILES_PLUGINS[$i]}"
-    if [ "${CODEX_STATES[$i]}" = enabled ] && codex_plugin_cache_matches "$plugin_name"; then
+    if [ "${CODEX_STATES[$i]}" = enabled ] && codex_plugin_cache_matches "$plugin_name" "$CLAUDE_MARKETPLACE"; then
       ok "Codex の $plugin_name plugin は最新"
       continue
     fi
@@ -766,6 +770,17 @@ if [ -e "$REPO_POINTER" ] || [ -L "$REPO_POINTER" ]; then
     exit 1
   }
 fi
+SKILL_GROUPS="$(read_skill_groups)" || exit 1
+if [ "$#" -eq 0 ] && [ -t 0 ] && [ -t 1 ]; then
+  # fd 4 は端末出力、fd 3 は確定したグループを返すパイプ。
+  { SKILL_GROUPS="$(python3 "$REPO_ROOT/cmd/skill_selection.py" choose 3>&1 >&4)"; } 4>&1 || {
+    status=$?
+    [ "$status" -ne 2 ] || warn "インストールをキャンセルしました"
+    exit "$status"
+  }
+fi
+CLAUDE_MARKETPLACE="$(skills_marketplace_path "$SKILL_GROUPS")" || exit 1
+FILTERED_MARKETPLACE="$(skills_marketplace_path '')" || exit 1
 preflight_claude || exit 1
 preflight_codex || exit 1
 check_missing_cli_migrations || exit 1
@@ -785,7 +800,12 @@ fi
 if [ -e "$MIGRATION_MARKER" ] || [ -L "$MIGRATION_MARKER" ]; then
   MIGRATION_REQUIRED=1
 fi
-if [ "$MIGRATION_REQUIRED" -eq 1 ]; then
+if [ "$MIGRATION_REQUIRED" -eq 1 ] &&
+  { [ "$REPO_POINTER_VALUE" != "$REPO_ROOT" ] || [ -e "$MIGRATION_MARKER" ] || [ -L "$MIGRATION_MARKER" ] ||
+    { [ -n "$CLAUDE_MARKETPLACE_PATH" ] && [ "$CLAUDE_MARKETPLACE_PATH" != "$REPO_ROOT/lib/agents" ] &&
+      [ "$CLAUDE_MARKETPLACE_PATH" != "$FILTERED_MARKETPLACE" ]; } ||
+    { [ -n "$CODEX_MARKETPLACE_PATH" ] && [ "$CODEX_MARKETPLACE_PATH" != "$REPO_ROOT/lib/agents" ] &&
+      [ "$CODEX_MARKETPLACE_PATH" != "$FILTERED_MARKETPLACE" ]; }; }; then
   ask_yes_no "既存の dotfiles skills の参照先を $(pretty_path "$REPO_ROOT") に切り替えますか？" || {
     warn "移行をスキップしました。marketplace と repo pointer は変更していません"
     exit 2
@@ -816,11 +836,22 @@ prepare_repo_pointer || exit 1
 if [ "$MIGRATION_REQUIRED" -eq 1 ] || [ -n "$REPO_POINTER_TMP" ]; then
   begin_pointer_migration || exit 1
 fi
+if [ "$SKILL_GROUPS" != "$ALL_SKILL_GROUPS" ]; then
+  python3 "$REPO_ROOT/cmd/skill_selection.py" sync "$REPO_ROOT/lib/agents" "$CLAUDE_MARKETPLACE" "$SKILL_GROUPS" || exit 1
+fi
 
 step "Claude Code"
 install_claude_skills || exit 1
 step "Codex"
 install_codex_skills || exit 1
+
+SKILL_GROUPS_TMP="$(mktemp "$CONFIG_DIR/.skill-groups.XXXXXX")" || exit 1
+if ! printf '%s\n' "$SKILL_GROUPS" >"$SKILL_GROUPS_TMP" ||
+  ! mv "$SKILL_GROUPS_TMP" "$CONFIG_DIR/skill-groups"; then
+  error "スキルの選択を保存できませんでした"
+  exit 1
+fi
+SKILL_GROUPS_TMP=""
 
 if [ -n "$REPO_POINTER_TMP" ]; then
   mv "$REPO_POINTER_TMP" "$REPO_POINTER" || {

@@ -4,6 +4,41 @@
 
 # dotfiles marketplace から Claude Code と Codex にインストールする plugin。
 DOTFILES_PLUGINS=(nozimin)
+ALL_SKILL_GROUPS=standard,mattpocock,pstack
+
+read_skill_groups() {
+  local selection_file="$HOME/.config/dotfiles/skill-groups" groups
+  if [ ! -e "$selection_file" ] && [ ! -L "$selection_file" ]; then
+    printf '%s\n' "$ALL_SKILL_GROUPS"
+    return 0
+  fi
+  if [ -f "$selection_file" ] && [ ! -L "$selection_file" ] &&
+    groups="$(cat "$selection_file")"; then
+    case "$groups" in
+      ""|standard|mattpocock|pstack|standard,mattpocock|standard,pstack|mattpocock,pstack|"$ALL_SKILL_GROUPS")
+        printf '%s\n' "$groups"
+        return 0
+        ;;
+    esac
+  fi
+  error "スキルの選択を読み取れません: $selection_file"
+  return 1
+}
+
+skills_marketplace_path() {
+  if [ "$1" = "$ALL_SKILL_GROUPS" ]; then
+    printf '%s\n' "$REPO_ROOT/lib/agents"
+  else
+    local config_root
+    config_root="$(canonical_marketplace_path "$HOME/.config/dotfiles")" || return 1
+    printf '%s/skill-marketplace\n' "$config_root"
+  fi
+}
+
+canonical_marketplace_path() {
+  [ -n "$1" ] || return 0
+  python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1"
+}
 
 claude_plugin_state() {
   local plugin_name="$1" json state
@@ -114,7 +149,7 @@ PY
 }
 
 codex_plugin_cache_matches() {
-  local source="$REPO_ROOT/lib/agents/$1" cache
+  local source="$2/$1" cache
   cache="${CODEX_HOME:-$HOME/.codex}/plugins/cache/dotfiles/$1/$(codex_plugin_cache_version "$1")"
   diff -qr "$source" "$cache" >/dev/null 2>&1 &&
     codex_cache_executable_modes_match "$source" "$cache"
@@ -122,6 +157,7 @@ codex_plugin_cache_matches() {
 
 skills_setup_step() {
   local needs_install=0 have_cli=0 plugin_name plugin_state codex_json codex_home="${CODEX_HOME:-$HOME/.codex}" pointer="${HOME}/.config/dotfiles/repo"
+  local groups marketplace
   if skills_repo_migration_pending; then
     warn "clone 移動または未完了の skills 移行を検出しました。現在の clone から cmd/install_skills を実行してください"
     return 2
@@ -134,6 +170,12 @@ skills_setup_step() {
   if [ -f "$pointer" ] && ! skills_repo_pointer_value "$pointer" >/dev/null; then
     warn "$pointer を読み取れないか、1 行の repo path ではありません。権限と内容を確認して手動で修復してから cmd/setup を再実行してください"
     return 2
+  fi
+  groups="$(read_skill_groups)" || return 1
+  marketplace="$(skills_marketplace_path "$groups")" || return 1
+  if [ "$groups" != "$ALL_SKILL_GROUPS" ] &&
+    ! python3 "$REPO_ROOT/cmd/skill_selection.py" check "$REPO_ROOT/lib/agents" "$marketplace" "$groups"; then
+    needs_install=1
   fi
   if command -v claude >/dev/null 2>&1; then
     have_cli=1
@@ -153,7 +195,7 @@ skills_setup_step() {
       codex_json="$(codex_plugin_list_json)" || return 1
       for plugin_name in "${DOTFILES_PLUGINS[@]}"; do
         plugin_state="$(codex_plugin_state_from_json "$codex_json" "$plugin_name")" || return 1
-        if [ "$plugin_state" != enabled ] || ! codex_plugin_cache_matches "$plugin_name"; then
+        if [ "$plugin_state" != enabled ] || ! codex_plugin_cache_matches "$plugin_name" "$marketplace"; then
           needs_install=1
         fi
       done
@@ -174,5 +216,5 @@ skills_setup_step() {
     warn "skills をスキップしました"
     return 2
   }
-  "$REPO_ROOT/cmd/install_skills"
+  "$REPO_ROOT/cmd/install_skills" --keep-selection
 }

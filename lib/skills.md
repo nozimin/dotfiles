@@ -1,10 +1,16 @@
 # Agent Skills
 
+## インストールするスキルを選ぶ
+
+ターミナルから `cmd/install_skills` を実行する。初期状態では `nozimin:standard:*`、`nozimin:mattpocock:*`、`nozimin:pstack:*` がすべて選択されている。上下キーで移動し、Space で選択を切り替え、`submit` で Enter を押す。キャンセルは `q` または Esc。
+
+選択は `~/.config/dotfiles/skill-groups` に保存される。`cmd/setup` と非対話での `cmd/install_skills` は保存済みの選択を使い、初回は全グループをインストールする。部分選択の配布先は `~/.config/dotfiles/skill-marketplace`。選択を外したグループは両 CLI の配布対象から外れる。実行中の Claude Code には `/reload-plugins` で反映し、Codex は新しいセッションで確認する。
+
 ## 仕組み
 
 dotfiles の skills は Claude Code 形式の plugin にまとめ、Claude Code と Codex の両方にインストールする。marketplace 名は `dotfiles` で、`nozimin@dotfiles`（`lib/agents/nozimin/`）を入れる。独自スキルは `nozimin:standard:<名前>`、同梱した mattpocock/skills と pstack はそれぞれ `nozimin:mattpocock:<名前>` と `nozimin:pstack:<名前>` で呼び出す。Codex では先頭に `$`、Claude Code では `/` を付ける。
 
-- Claude Code はローカル marketplace の plugin をその場所から直接読む。`lib/agents/` を編集した後は、Claude Code で `/reload-plugins` を実行すると反映される。
+- Claude Code は登録されたローカル marketplace を直接読む。部分選択で配布元を更新した後は、`cmd/setup` または `cmd/install_skills --keep-selection` で配布先を同期し、Claude Code で `/reload-plugins` を実行する。
 - Codex CLI は marketplace を `~/.codex/plugins/cache/dotfiles/<plugin>/<version>/` にコピーする。`<version>` は `.claude-plugin/plugin.json` の `version`（`nozimin` は未指定なので `local`）。`lib/agents/<plugin>/` に変更があれば、`cmd/install_skills` がコピーを入れ直す。
 - 両方ともユーザー全体にインストールするため、どのディレクトリからでも使える。
 - Agent Skills はユーザーごとに 1 組の Claude Code / Codex profile で管理する。初回に使った設定 root は `~/.config/dotfiles/skills-profile` に記録し、`CLAUDE_CONFIG_DIR` または `CODEX_HOME` を別 root に切り替えた installer は global repo pointer を変更する前に停止する。custom root を初めて使う場合も、その root を以後の全移行で使う。profile が記録済みなら、同じ profile で marketplace が外れている場合は再登録できる。初回記録前の既存環境を更新するときは、既存登録がある profile を指定する。sidecar に登録先があるのに選択した profile では登録が見つからない場合は、安全のため停止する。profile ごとの repo pointer は未対応。
