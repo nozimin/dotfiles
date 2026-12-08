@@ -1,0 +1,6 @@
+interface:
+  display_name: "Mac開発環境メンテナンス"
+  short_description: "Homebrew・Docker・macOSを安全に点検し、承認後に整理する"
+  default_prompt: "Macの開発環境を点検して、不要なリソースの削除候補を根拠付きで提示してください。"
+policy:
+  allow_implicit_invocation: false

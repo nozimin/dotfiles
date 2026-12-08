@@ -46,6 +46,8 @@ CLI ごとに明示呼び出しの記法が異なる。
 
 `review-report`（[lib/review-report.md](review-report.md)）も同じで、Claude Code は `/nozimin:standard:review-report`、Codex CLI は `$nozimin:standard:review-report`。
 
+[`mac-maintenance`](agents/nozimin/skills/mac-maintenance/SKILL.md) はローカル Mac の Homebrew、Docker、ディスク容量、開発 CLI を点検する。Claude Code は `/nozimin:standard:mac-maintenance`、Codex CLI は `$nozimin:standard:mac-maintenance` で呼び出す。削除や設定変更は、対象と影響を確認して承認した後に実行する。
+
 pstack は plugin 名が `pstack` なので、Claude Code は `/pstack:poteto-mode`、Codex CLI は `$pstack:poteto-mode` で呼び出す。最初に `/pstack:setup-pstack` で使うモデルを選ぶと、`~/.claude/rules/pstack-models.md` に書き込まれる。使い方は同梱の [README](agents/pstack/README.md) と [guide](agents/pstack/docs/guide/README.md) を参照する。上流は Claude Code 用のアダプタ（[docs/harness/claude-code.md](agents/pstack/docs/harness/claude-code.md)）だけを用意しており、Codex 用の対応表はない。
 
 Codex では `agents/openai.yaml` の `policy.allow_implicit_invocation: false` を使い、明示的に選んだときだけ skill を実行する。`SKILL.md` の `disable-model-invocation: true` は Claude Code の同じ動作のために残す。
