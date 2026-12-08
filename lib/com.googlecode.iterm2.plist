@@ -24,6 +24,8 @@
 	<integer>128000</integer>
 	<key>AitermURL</key>
 	<string>https://api.openai.com/v1/responses</string>
+	<key>AllowClipboardAccess</key>
+	<true/>
 	<key>ClaudeCodeTriggersInstalled</key>
 	<true/>
 	<key>CodeReviewSavedPrompts</key>
@@ -1788,6 +1790,8 @@
 			<string>kNextWindowPointerAction</string>
 		</dict>
 	</dict>
+	<key>Print In Black And White</key>
+	<true/>
 	<key>PromptOnQuit</key>
 	<false/>
 	<key>SoundForEsc</key>
@@ -1834,6 +1838,6 @@
 	IjoicGVlciJ9fV0sIm5hbWUiOiJDbGF1ZGUgQ29kZSJ9XQ==
 	</data>
 	<key>findMode_iTerm</key>
-	<integer>0</integer>
+	<integer>2</integer>
 </dict>
 </plist>
