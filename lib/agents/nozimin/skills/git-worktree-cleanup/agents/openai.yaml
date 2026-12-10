@@ -1,0 +1,6 @@
+interface:
+  display_name: Git Worktree とブランチの整理
+  short_description: マージ済みの不要な Worktree とローカル・origin ブランチを削除する
+
+policy:
+  allow_implicit_invocation: false
