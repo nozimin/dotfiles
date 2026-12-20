@@ -1,1 +1,4 @@
 /output/
+/lib/.com.googlecode.iterm2.plist.swp
+/assets/*
+!/assets/.keep

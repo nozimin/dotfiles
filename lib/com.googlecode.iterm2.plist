@@ -887,7 +887,7 @@
 				<real>0.97999999999999998</real>
 			</dict>
 			<key>Background Image Location</key>
-			<string>~/WorkSpace/Repositories/dotfiles/asstes/default.png</string>
+			<string>~/WorkSpace/Repositories/dotfiles/assets/default.png</string>
 			<key>Background Image Mode</key>
 			<integer>2</integer>
 			<key>Background Image Source Mode</key>
