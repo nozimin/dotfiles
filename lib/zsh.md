@@ -16,6 +16,7 @@ source "/path/to/dotfiles/lib/zshrc"
 
 - `compinit` による補完（`brew shellenv` が `fpath` に追加した、brew で入れたコマンドの補完も有効になる）
 - starship の初期化と、Enter のたびにプロンプトを再描画する `zle` 関数（右プロンプトの時刻を実行時刻にする）
+- カレントディレクトリに応じた iTerm2 のタブの色分け（`cd` のたびに `_set_tab_color` が変える。場所と色は関数内の `case` に書く）
 - git のエイリアス
 
 ツールの初期化は `command -v <tool>` でガードし、ツールがなくてもエラーにならないようにする。

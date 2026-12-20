@@ -1146,6 +1146,8 @@
 			<string>E63C39C1-DC0F-48E4-A117-018D394045EF</string>
 			<key>Horizontal Spacing</key>
 			<real>1</real>
+			<key>Icon</key>
+			<integer>1</integer>
 			<key>Idle Code</key>
 			<integer>0</integer>
 			<key>Jobs to Ignore</key>
@@ -1798,8 +1800,6 @@
 			<string>kNextWindowPointerAction</string>
 		</dict>
 	</dict>
-	<key>Print In Black And White</key>
-	<true/>
 	<key>PromptOnQuit</key>
 	<false/>
 	<key>ScrollableSideTabBar</key>
@@ -1858,6 +1858,6 @@
 	IjoicGVlciJ9fV0sIm5hbWUiOiJDbGF1ZGUgQ29kZSJ9XQ==
 	</data>
 	<key>findMode_iTerm</key>
-	<integer>2</integer>
+	<integer>0</integer>
 </dict>
 </plist>

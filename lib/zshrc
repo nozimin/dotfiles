@@ -16,6 +16,25 @@ if command -v starship >/dev/null 2>&1; then
   zle -N accept-line _reset_prompt_and_accept_line
 fi
 
+# カレントディレクトリに応じて iTerm2 のタブの色を変える
+if [[ -o interactive && "$TERM_PROGRAM" == "iTerm.app" ]]; then
+  function _set_tab_color() {
+    # $(cd dir && pwd) などのサブシェルでは、タブの色を変えない
+    (( ZSH_SUBSHELL )) && return
+    local color
+    case "$PWD/" in
+      "$HOME/WorkSpace/Repositories"*) color=6b7280 ;;
+      "$HOME/WorkSpace/Claude"*) color=d97757 ;;
+      "$HOME/WorkSpace/Codex"*) color=6277f5 ;;
+      *) color=default ;;
+    esac
+    printf '\e]1337;SetColors=tab=%s\a' "$color" > "$TTY"
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook chpwd _set_tab_color
+  _set_tab_color
+fi
+
 # Alias
 alias gb='echo $(git rev-parse --abbrev-ref HEAD)'
 alias gb_like='git branch @g $1'
