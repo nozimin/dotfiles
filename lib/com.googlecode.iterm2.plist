@@ -188,6 +188,10 @@
 	</dict>
 	<key>HapticFeedbackForEsc</key>
 	<false/>
+	<key>HideTab</key>
+	<false/>
+	<key>HideTabNumber</key>
+	<false/>
 	<key>Hotkey</key>
 	<true/>
 	<key>HotkeyChar</key>
@@ -875,7 +879,11 @@
 				<real>0.97999999999999998</real>
 			</dict>
 			<key>Background Image Location</key>
-			<string></string>
+			<string>~/WorkSpace/Repositories/dotfiles/asstes/default.png</string>
+			<key>Background Image Mode</key>
+			<integer>2</integer>
+			<key>Background Image Source Mode</key>
+			<integer>0</integer>
 			<key>Badge Color</key>
 			<dict>
 				<key>Alpha Component</key>
@@ -1794,8 +1802,20 @@
 	<true/>
 	<key>PromptOnQuit</key>
 	<false/>
+	<key>ScrollableSideTabBar</key>
+	<true/>
+	<key>ShowFullScreenTabBar</key>
+	<true/>
+	<key>ShowMenuBarItem</key>
+	<false/>
 	<key>SoundForEsc</key>
 	<false/>
+	<key>StatusBarPosition</key>
+	<integer>1</integer>
+	<key>TabStyleWithAutomaticOption</key>
+	<integer>5</integer>
+	<key>TabViewType</key>
+	<integer>2</integer>
 	<key>ToolbeltTools</key>
 	<array>
 		<string>Profiles</string>
