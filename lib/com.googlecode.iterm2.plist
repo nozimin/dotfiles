@@ -1850,7 +1850,7 @@
 		</dict>
 	</dict>
 	<key>PromptOnQuit</key>
-	<false/>
+	<true/>
 	<key>ScrollableSideTabBar</key>
 	<true/>
 	<key>ShowFullScreenTabBar</key>
@@ -1880,13 +1880,13 @@
 	<false/>
 	<key>Workgroups</key>
 	<data>
-	W3sic2Vzc2lvbnMiOlt7ImtpbmQiOnsia2luZCI6InJvb3QifSwibW9kZSI6InJlZ3Vs
-	YXIiLCJ1cmxTdHJpbmciOiIiLCJjb21tYW5kIjoiIiwiZGlzcGxheU5hbWUiOiLjg4Hj
-	g6Pjg4Pjg4giLCJ1bmlxdWVJZGVudGlmaWVyIjoiYnVpbHRpbi5jbGF1ZGVDb2RlLm1h
-	aW4iLCJ0b29sYmFySXRlbXMiOlt7ImtpbmQiOiJnaXRTdGF0dXMifSx7ImtpbmQiOiJh
-	dXRvUmVxdWVzdFJldmlld1doZW5JZGxlIn1dLCJwZXJGaWxlQ29tbWFuZCI6IiJ9XSwi
-	dW5pcXVlSWRlbnRpZmllciI6ImJ1aWx0aW4uY2xhdWRlQ29kZSIsIm5hbWUiOiJDbGF1
-	ZGUgQ29kZSJ9XQ==
+	W3sic2Vzc2lvbnMiOlt7ImRpc3BsYXlOYW1lIjoiQ2hhdCIsImtpbmQiOnsia2luZCI6
+	InJvb3QifSwidG9vbGJhckl0ZW1zIjpbeyJwcm92aWRlciI6ImFudGhyb3BpY0NsYXVk
+	ZUNvZGUiLCJpbnRlcnZhbFNlY29uZHMiOjYwLCJraW5kIjoidXNhZ2UiLCJjb21tYW5k
+	IjoiIn0seyJraW5kIjoiZ2l0U3RhdHVzIn1dLCJwZXJGaWxlQ29tbWFuZCI6IiIsImNv
+	bW1hbmQiOiIiLCJ1bmlxdWVJZGVudGlmaWVyIjoiYnVpbHRpbi5jbGF1ZGVDb2RlLm1h
+	aW4iLCJ1cmxTdHJpbmciOiIiLCJtb2RlIjoicmVndWxhciJ9XSwibmFtZSI6IkNsYXVk
+	ZSBDb2RlIiwidW5pcXVlSWRlbnRpZmllciI6ImJ1aWx0aW4uY2xhdWRlQ29kZSJ9XQ==
 	</data>
 	<key>findMode_iTerm</key>
 	<integer>0</integer>
