@@ -57,8 +57,12 @@
 	</data>
 	<key>Default Bookmark Guid</key>
 	<string>E63C39C1-DC0F-48E4-A117-018D394045EF</string>
+	<key>DimBackgroundWindows</key>
+	<false/>
 	<key>EnableAPIServer</key>
 	<true/>
+	<key>FakeNotchHeight</key>
+	<real>0.0</real>
 	<key>GlobalKeyMap</key>
 	<dict>
 		<key>0x19-0x60000</key>
@@ -202,6 +206,8 @@
 	<true/>
 	<key>HotkeyModifiers</key>
 	<integer>524576</integer>
+	<key>LeftTabBarWidth</key>
+	<real>254</real>
 	<key>NeverWarnAboutShortLivedSessions_E63C39C1-DC0F-48E4-A117-018D394045EF_selection</key>
 	<integer>0</integer>
 	<key>New Bookmarks</key>
@@ -209,6 +215,8 @@
 		<dict>
 			<key>ASCII Anti Aliased</key>
 			<true/>
+			<key>ASCII Ligatures</key>
+			<false/>
 			<key>Ambiguous Double Width</key>
 			<false/>
 			<key>Ansi 0 Color</key>
@@ -1227,6 +1235,32 @@
 			</dict>
 			<key>Log Directory</key>
 			<string>~/Documents/terminal_logs</string>
+			<key>Match Background Color (Dark)</key>
+			<dict>
+				<key>Alpha Component</key>
+				<real>1</real>
+				<key>Blue Component</key>
+				<real>0.32116127014160156</real>
+				<key>Color Space</key>
+				<string>P3</string>
+				<key>Green Component</key>
+				<real>0.98600882291793823</real>
+				<key>Red Component</key>
+				<real>0.99697142839431763</real>
+			</dict>
+			<key>Match Background Color (Light)</key>
+			<dict>
+				<key>Alpha Component</key>
+				<real>1</real>
+				<key>Blue Component</key>
+				<real>0.32116127014160156</real>
+				<key>Color Space</key>
+				<string>P3</string>
+				<key>Green Component</key>
+				<real>0.98600882291793823</real>
+				<key>Red Component</key>
+				<real>0.99697142839431763</real>
+			</dict>
 			<key>Mouse Reporting</key>
 			<false/>
 			<key>Name</key>
@@ -1236,7 +1270,7 @@
 			<key>Non-ASCII Anti Aliased</key>
 			<true/>
 			<key>Normal Font</key>
-			<string>FiraCodeNF-Reg 14</string>
+			<string>FiraCodeNF-Reg 12</string>
 			<key>Option Key Sends</key>
 			<integer>0</integer>
 			<key>Prompt Before Closing 2</key>
@@ -1810,6 +1844,10 @@
 	<false/>
 	<key>SoundForEsc</key>
 	<false/>
+	<key>SplitPaneDimmingAmount</key>
+	<real>0.4042530948067633</real>
+	<key>SquareWindowCorners</key>
+	<false/>
 	<key>StatusBarPosition</key>
 	<integer>1</integer>
 	<key>TabStyleWithAutomaticOption</key>
@@ -1827,35 +1865,13 @@
 	<false/>
 	<key>Workgroups</key>
 	<data>
-	W3sidW5pcXVlSWRlbnRpZmllciI6ImJ1aWx0aW4uY2xhdWRlQ29kZSIsInNlc3Npb25z
-	IjpbeyJ0b29sYmFySXRlbXMiOlt7ImtpbmQiOiJtb2RlU3dpdGNoZXIifSx7ImtpbmQi
-	OiJnaXRTdGF0dXMifSx7ImtpbmQiOiJhdXRvUmVxdWVzdFJldmlld1doZW5JZGxlIn1d
-	LCJtb2RlIjoicmVndWxhciIsImNvbW1hbmQiOiIiLCJ1bmlxdWVJZGVudGlmaWVyIjoi
-	YnVpbHRpbi5jbGF1ZGVDb2RlLm1haW4iLCJkaXNwbGF5TmFtZSI6IuODgeODo+ODg+OD
-	iCIsInBlckZpbGVDb21tYW5kIjoiIiwidXJsU3RyaW5nIjoiIiwia2luZCI6eyJraW5k
-	Ijoicm9vdCJ9fSx7InRvb2xiYXJJdGVtcyI6W3sia2luZCI6Im1vZGVTd2l0Y2hlciJ9
-	LHsia2luZCI6ImNoYW5nZWRGaWxlU2VsZWN0b3IifSx7ImtpbmQiOiJnaXRCYXNlU2Vs
-	ZWN0b3IifSx7ImtpbmQiOiJuYXZpZ2F0aW9uIiwiYmFja1Nob3J0Y3V0Ijp7InNlcmlh
-	bGl6ZWQiOiIweGY3MDItMHgzNDAwMDAtMHg3Yi0weDEifSwicmVsb2FkU2hvcnRjdXQi
-	Onsic2VyaWFsaXplZCI6IjB4NzItMHgxMDAwMDAtMHhmLTB4MSJ9LCJmb3J3YXJkU2hv
-	cnRjdXQiOnsic2VyaWFsaXplZCI6IjB4ZjcwMy0weDM0MDAwMC0weDdjLTB4MSJ9fV0s
-	InBhcmVudElEIjoiYnVpbHRpbi5jbGF1ZGVDb2RlLm1haW4iLCJtb2RlIjoiZGlmZiIs
-	ImNvbW1hbmQiOiJnaXQgZGlmZnRvb2wgLXkgLXggdmltZGlmZiBcXChnaXRCYXNlKSIs
-	InVuaXF1ZUlkZW50aWZpZXIiOiJidWlsdGluLmNsYXVkZUNvZGUuZGlmZiIsImRpc3Bs
-	YXlOYW1lIjoi5beu5YiGIiwicGVyRmlsZUNvbW1hbmQiOiJnaXQgZGlmZnRvb2wgLXkg
-	LXggdmltZGlmZiBcXChnaXRCYXNlKSAtLSBcXChmaWxlKSIsInVybFN0cmluZyI6IiIs
-	ImtpbmQiOnsia2luZCI6InBlZXIifX0seyJ0b29sYmFySXRlbXMiOlt7ImtpbmQiOiJt
-	b2RlU3dpdGNoZXIifSx7ImtpbmQiOiJyZWxvYWQiLCJzaG9ydGN1dCI6eyJzZXJpYWxp
-	emVkIjoiMHg3Mi0weDEwMDAwMC0weGYtMHgxIn19LHsia2luZCI6ImNvZGVSZXZpZXdN
-	b2RlbFNlbGVjdG9yIn0seyJraW5kIjoiYXV0b1NlbmRDbGlwcGluZ3NXaGVuSWRsZSJ9
-	XSwicGFyZW50SUQiOiJidWlsdGluLmNsYXVkZUNvZGUubWFpbiIsIm1vZGUiOiJjb2Rl
-	UmV2aWV3IiwiY29tbWFuZCI6ImNsYXVkZSBcXChjb2RlUmV2aWV3TW9kZWxGbGFnKSBc
-	XChjb2RlUmV2aWV3UHJvbXB0KSAtLWFwcGVuZC1zeXN0ZW0tcHJvbXB0LWZpbGUgJ1xc
-	KGNvZGVSZXZpZXdTeXN0ZW1Qcm9tcHRGaWxlKScgLS1zZXR0aW5ncyAnXFwoY29kZVJl
-	dmlld1NldHRpbmdzRmlsZSknIiwidW5pcXVlSWRlbnRpZmllciI6ImJ1aWx0aW4uY2xh
-	dWRlQ29kZS5yZXZpZXciLCJkaXNwbGF5TmFtZSI6IuOCs+ODvOODieODrOODk+ODpeOD
-	vCIsInBlckZpbGVDb21tYW5kIjoiIiwidXJsU3RyaW5nIjoiIiwia2luZCI6eyJraW5k
-	IjoicGVlciJ9fV0sIm5hbWUiOiJDbGF1ZGUgQ29kZSJ9XQ==
+	W3sic2Vzc2lvbnMiOlt7ImtpbmQiOnsia2luZCI6InJvb3QifSwibW9kZSI6InJlZ3Vs
+	YXIiLCJ1cmxTdHJpbmciOiIiLCJjb21tYW5kIjoiIiwiZGlzcGxheU5hbWUiOiLjg4Hj
+	g6Pjg4Pjg4giLCJ1bmlxdWVJZGVudGlmaWVyIjoiYnVpbHRpbi5jbGF1ZGVDb2RlLm1h
+	aW4iLCJ0b29sYmFySXRlbXMiOlt7ImtpbmQiOiJnaXRTdGF0dXMifSx7ImtpbmQiOiJh
+	dXRvUmVxdWVzdFJldmlld1doZW5JZGxlIn1dLCJwZXJGaWxlQ29tbWFuZCI6IiJ9XSwi
+	dW5pcXVlSWRlbnRpZmllciI6ImJ1aWx0aW4uY2xhdWRlQ29kZSIsIm5hbWUiOiJDbGF1
+	ZGUgQ29kZSJ9XQ==
 	</data>
 	<key>findMode_iTerm</key>
 	<integer>0</integer>
