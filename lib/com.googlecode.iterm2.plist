@@ -135,9 +135,15 @@
 		<key>0xf702-0x300000</key>
 		<dict>
 			<key>Action</key>
+			<integer>11</integer>
+			<key>Apply Mode</key>
+			<integer>0</integer>
+			<key>Escaping</key>
 			<integer>2</integer>
 			<key>Text</key>
-			<string></string>
+			<string>0x01</string>
+			<key>Version</key>
+			<integer>2</integer>
 		</dict>
 		<key>0xf702-0x320000</key>
 		<dict>
@@ -149,9 +155,15 @@
 		<key>0xf703-0x300000</key>
 		<dict>
 			<key>Action</key>
+			<integer>11</integer>
+			<key>Apply Mode</key>
 			<integer>0</integer>
+			<key>Escaping</key>
+			<integer>2</integer>
 			<key>Text</key>
-			<string></string>
+			<string>0x05</string>
+			<key>Version</key>
+			<integer>2</integer>
 		</dict>
 		<key>0xf703-0x320000</key>
 		<dict>
