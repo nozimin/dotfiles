@@ -902,7 +902,7 @@
 			<key>Background Image Location</key>
 			<string>~/WorkSpace/Repositories/dotfiles/assets/default.png</string>
 			<key>Background Image Mode</key>
-			<integer>2</integer>
+			<integer>3</integer>
 			<key>Background Image Source Mode</key>
 			<integer>0</integer>
 			<key>Badge Color</key>
